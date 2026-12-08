@@ -22,6 +22,13 @@ Include, when you can:
 The fix ships as a new version of the integration, and the advisory is published
 once users can update.
 
+## Credentials
+
+The integration stores the email and password of your Sencrop account in the
+Gladys configuration (the password as a secret field) and only sends them to
+Sencrop (`id.sencrop.com`). It never writes them, nor the Sencrop session
+tokens, to its logs.
+
 ## Scope
 
 In scope: the code of this repository and the Docker image it publishes.
