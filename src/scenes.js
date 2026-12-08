@@ -1,41 +1,48 @@
 // -----------------------------------------------------------------------------
-// Scene actions (SDK v0.14+, Gladys 5.1+).
+// Scene actions (manifest `scene_actions`, Gladys 5.1+).
 //
-// A scene action is an OPERATION a scene author places in a scene, with
-// parameters and a result: "identify this device", "take a snapshot", "clean
-// these rooms". Each one is declared in the manifest `scene_actions` field
-// (key, label, `fields` in the config_schema grammar, scalar `outputs`) and
-// handled here, keyed by that same `key`; index.js registers every entry with
-// `gladys.onSceneAction(key, ...)`.
-//
-// Scene TRIGGERS are the other direction ("this happened"): they are fired by
-// the device that observes the event, see src/devices/motionSensor.js.
+// `refresh_station` reads a station right now (instead of waiting for the
+// next poll), publishes its states and hands its key values to the following
+// actions of the scene: "at 6:00, refresh the garden Raincrop, then water
+// only if it rained less than 2 mm in 24 hours".
 //
 // The rules that matter:
-//   - `fields` arrive RESOLVED: scene variables substituted, defaults applied,
-//     validated by the core; a `"source": "devices"` field is the chosen
-//     device external_id;
-//   - resolve an object of the declared `outputs` (scalars only), readable by
-//     the following actions of the scene, or `undefined` for none. Keys not
-//     declared in the manifest are dropped by the core;
-//   - throwing fails THIS action only: the scene logs it and continues. A
-//     scene action is never a condition: return an output and let the scene
-//     author gate on it;
-//   - never fire a scene event as a consequence of a received action: a scene
-//     bound to that event would loop through the integration.
+//   - `fields` arrive RESOLVED (validated by the core); the `device` field is
+//     the external id of a station chosen in a `"source": "devices"` select;
+//   - the outputs are scalars, declared in the manifest (other keys dropped);
+//     a value the station does not measure is null;
+//   - throwing fails THIS action only, the scene continues;
+//   - never fire a scene event as a consequence of an action (a scene bound
+//     to that event would loop): the refresh runs with `fireEvents: false`.
 // -----------------------------------------------------------------------------
 
 import { createLogger } from '@gladysassistant/integration-sdk';
-import { signalDevice } from './devices/index.js';
 
 const logger = createLogger({ name: 'scenes' });
 
+// Output key -> station feature key.
+export const REFRESH_OUTPUTS = {
+  temperature: 'temperature',
+  humidity: 'humidity',
+  rain_today: 'rain-today',
+  rain_24h: 'rain-24h',
+  rain_7d: 'rain-7d',
+  wind_speed: 'wind-speed',
+  wind_gust: 'wind-gust',
+};
+
 export const SCENE_ACTIONS = {
-  // The ack is awaited under the action's `timeout_seconds` (15 s in the
-  // manifest), counted from the moment the scene reaches the action.
-  async identify_device(gladys, { fields, config }) {
-    logger.info(`Scene action identify_device <- ${fields.device}`);
-    const signalled = await signalDevice(gladys, fields.device, config);
-    return { signalled };
+  async refresh_station(service, { fields }) {
+    logger.info(`Scene action refresh_station <- ${fields.device}`);
+    const result = await service.refreshStation(fields.device, { fireEvents: false });
+    if (result === null) {
+      throw new Error('This station is no longer visible from the Sencrop account');
+    }
+    const { values, online, lastMeasurement } = result.readings;
+    const outputs = { online, last_measurement: lastMeasurement?.toISOString() ?? null };
+    for (const [output, feature] of Object.entries(REFRESH_OUTPUTS)) {
+      outputs[output] = values[feature] ?? null;
+    }
+    return outputs;
   },
 };

@@ -1,12 +1,12 @@
 # Sencrop
 
-Stations agro-météo françaises
+Brings the measures of your [Sencrop](https://sencrop.com) agro-weather stations into Gladys Assistant: the Raincrop rain gauge (rain, temperature, humidity) and the Windcrop anemometer (wind speed, gusts, direction), with rain and frost scene triggers, a refresh scene action and a dashboard widget.
 
-_Intégration Sencrop pour Gladys Assistant._
+_Les mesures de vos stations agro-météo Sencrop dans Gladys Assistant._
+
+Unofficial: it signs in to the Sencrop cloud like the Sencrop app, as the Home Assistant integration [oallain/ha-sencrop](https://github.com/oallain/ha-sencrop) does. Cloud only: the stations have no local API.
 
 An external integration for [Gladys Assistant](https://gladysassistant.com), built with the official SDK [`@gladysassistant/integration-sdk`](https://github.com/GladysAssistant/integration-sdk-js) (`^0.16.1`), from the [official JavaScript template](https://github.com/GladysAssistant/integration-template-js).
-
-> Status: in development. Follow the progress in the [issues](https://github.com/prohand/gladys-sencrop/issues).
 
 ## Install
 
@@ -15,6 +15,18 @@ From Gladys: **Integrations** → external integrations store → **Sencrop** �
 User documentation: [English](docs/en.md) · [Français](docs/fr.md) · [Deutsch](docs/de.md) · [Español](docs/es.md).
 
 ## Develop
+
+```
+index.js               SDK wiring
+src/sencrop.js         Sencrop cloud client (Ory sign-in, stations, raw and aggregated data)
+src/measures.js        values computed from the measures (rain totals, dew point, min/max)
+src/devices/station.js the station device and its features
+src/service.js         stations, polling, states and scene events
+src/triggers.js        scene trigger detection (rain, frost, offline)
+src/scenes.js          scene action `refresh_station`
+src/widgets.js         dashboard widget `station`
+src/actions.js         Configuration screen button `test_connection`
+```
 
 ```bash
 npm install

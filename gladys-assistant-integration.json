@@ -3,177 +3,513 @@
   "type": "device",
   "name": "Sencrop",
   "description": {
-    "en": "Stations agro-météo françaises",
-    "fr": "Intégration Sencrop pour Gladys Assistant.",
-    "de": "Sencrop-Integration für Gladys Assistant.",
-    "es": "Integración de Sencrop para Gladys Assistant."
+    "en": "Rain, temperature and wind from your Sencrop agro-weather stations.",
+    "fr": "Pluie, température et vent de vos stations agro-météo Sencrop.",
+    "de": "Regen, Temperatur und Wind Ihrer Sencrop-Agrarwetterstationen.",
+    "es": "Lluvia, temperatura y viento de sus estaciones agrometeorológicas Sencrop."
   },
   "version": "1.0.0",
   "docker_image": "ghcr.io/prohand/gladys-sencrop:1.0.0",
   "gladys_version": ">=5.1.0",
   "cover_image": "https://raw.githubusercontent.com/prohand/gladys-sencrop/main/cover.png",
   "categories": ["environment"],
-  "transports": ["local", "cloud"],
+  "transports": ["cloud"],
   "config_schema": [
     {
       "key": "intro",
       "type": "section",
-      "label": { "en": "Getting started", "fr": "Pour commencer" },
+      "label": {
+        "en": "Sencrop account",
+        "fr": "Compte Sencrop",
+        "de": "Sencrop-Konto",
+        "es": "Cuenta Sencrop"
+      },
       "description": {
-        "en": "The demo weather station reads real data from the free Open-Meteo API: pick the coordinates to observe. No account, no API key.",
-        "fr": "La station météo de démonstration lit de vraies données via l'API gratuite Open-Meteo : choisissez les coordonnées à observer. Pas de compte, pas de clé d'API."
+        "en": "Enter the email and password you use in the Sencrop app. The integration reads your stations (Raincrop, Windcrop) from the Sencrop cloud: then add them from the Discovery tab.",
+        "fr": "Saisissez l'e-mail et le mot de passe que vous utilisez dans l'appli Sencrop. L'intégration lit vos stations (Raincrop, Windcrop) dans le cloud Sencrop : ajoutez-les ensuite depuis l'onglet Découverte.",
+        "de": "Geben Sie die E-Mail-Adresse und das Passwort der Sencrop-App ein. Die Integration liest Ihre Stationen (Raincrop, Windcrop) aus der Sencrop-Cloud: Fügen Sie sie dann im Tab „Erkennung“ hinzu.",
+        "es": "Introduzca el correo y la contraseña que usa en la app Sencrop. La integración lee sus estaciones (Raincrop, Windcrop) en la nube de Sencrop: añádalas después desde la pestaña Descubrimiento."
       },
       "links": [
         {
-          "url": "https://open-meteo.com/en/docs",
-          "label": { "en": "Open-Meteo documentation", "fr": "Documentation Open-Meteo" }
+          "url": "https://sencrop.com",
+          "label": {
+            "en": "Sencrop website",
+            "fr": "Site de Sencrop",
+            "de": "Sencrop-Website",
+            "es": "Sitio web de Sencrop"
+          }
         }
       ]
     },
     {
-      "key": "latitude",
-      "type": "number",
-      "label": { "en": "Latitude", "fr": "Latitude" },
-      "description": {
-        "en": "Latitude used for the demo weather sensor.",
-        "fr": "Latitude utilisée par le capteur météo de démonstration."
+      "key": "email",
+      "type": "string",
+      "label": {
+        "en": "Email",
+        "fr": "E-mail",
+        "de": "E-Mail",
+        "es": "Correo electrónico"
       },
-      "placeholder": { "en": "e.g. 48.8566", "fr": "ex. 48.8566" },
-      "required": true,
-      "default": 48.8566,
-      "min": -90,
-      "max": 90
+      "placeholder": {
+        "en": "e.g. jane@example.com",
+        "fr": "ex. jeanne@exemple.fr",
+        "de": "z. B. anna@beispiel.de",
+        "es": "p. ej. ana@ejemplo.es"
+      },
+      "required": true
     },
     {
-      "key": "longitude",
-      "type": "number",
-      "label": { "en": "Longitude", "fr": "Longitude" },
-      "description": {
-        "en": "Longitude used for the demo weather sensor.",
-        "fr": "Longitude utilisée par le capteur météo de démonstration."
+      "key": "password",
+      "type": "secret",
+      "label": {
+        "en": "Password",
+        "fr": "Mot de passe",
+        "de": "Passwort",
+        "es": "Contraseña"
       },
-      "placeholder": { "en": "e.g. 2.3522", "fr": "ex. 2.3522" },
-      "required": true,
-      "default": 2.3522,
-      "min": -180,
-      "max": 180
-    },
-    {
-      "key": "unit",
-      "type": "select",
-      "label": { "en": "Temperature unit", "fr": "Unité de température" },
-      "required": false,
-      "default": "celsius",
-      "options": [
-        { "value": "celsius", "label": { "en": "Celsius", "fr": "Celsius" } },
-        { "value": "fahrenheit", "label": { "en": "Fahrenheit", "fr": "Fahrenheit" } }
-      ]
+      "required": true
     },
     {
       "key": "poll_frequency",
       "type": "number",
-      "label": { "en": "Refresh interval (s)", "fr": "Intervalle de rafraîchissement (s)" },
+      "label": {
+        "en": "Refresh interval (s)",
+        "fr": "Intervalle de rafraîchissement (s)",
+        "de": "Aktualisierungsintervall (s)",
+        "es": "Intervalo de actualización (s)"
+      },
       "description": {
-        "en": "How often sensors are polled, in seconds (one minute minimum).",
-        "fr": "Fréquence d'interrogation des capteurs, en secondes (une minute minimum)."
+        "en": "How often each station is read, in seconds (5 minutes minimum). Stations report every 10 to 15 minutes.",
+        "fr": "Fréquence de lecture de chaque station, en secondes (5 minutes minimum). Les stations envoient leurs mesures toutes les 10 à 15 minutes.",
+        "de": "Wie oft jede Station gelesen wird, in Sekunden (mindestens 5 Minuten). Die Stationen melden alle 10 bis 15 Minuten.",
+        "es": "Frecuencia de lectura de cada estación, en segundos (mínimo 5 minutos). Las estaciones envían datos cada 10 a 15 minutos."
       },
       "required": false,
       "default": 300,
-      "min": 60,
+      "min": 300,
       "max": 3600
+    },
+    {
+      "key": "frost_threshold",
+      "type": "number",
+      "label": {
+        "en": "Frost alert threshold (°C)",
+        "fr": "Seuil d'alerte gel (°C)",
+        "de": "Frostwarnschwelle (°C)",
+        "es": "Umbral de alerta de helada (°C)"
+      },
+      "description": {
+        "en": "The \"Frost alert\" scene trigger fires when a station measures this temperature or less.",
+        "fr": "Le déclencheur de scène « Alerte gel » se déclenche quand une station mesure cette température ou moins.",
+        "de": "Der Szenenauslöser „Frostwarnung“ wird ausgelöst, wenn eine Station diese Temperatur oder weniger misst.",
+        "es": "El disparador de escena «Alerta de helada» se activa cuando una estación mide esta temperatura o menos."
+      },
+      "required": false,
+      "default": 0,
+      "min": -10,
+      "max": 10
     }
   ],
   "actions": [
     {
-      "key": "test_weather",
-      "label": { "en": "Test the weather provider", "fr": "Tester le fournisseur météo" },
+      "key": "test_connection",
+      "label": {
+        "en": "Test the Sencrop connection",
+        "fr": "Tester la connexion Sencrop",
+        "de": "Sencrop-Verbindung testen",
+        "es": "Probar la conexión con Sencrop"
+      },
       "timeout_seconds": 30
-    },
-    {
-      "key": "identify",
-      "label": { "en": "Identify a device", "fr": "Identifier un appareil" },
-      "fields": [
-        {
-          "key": "device",
-          "type": "select",
-          "source": "devices",
-          "label": { "en": "Device", "fr": "Appareil" },
-          "required": true
-        }
-      ]
     }
   ],
   "scene_triggers": [
     {
-      "key": "motion_detected",
-      "label": { "en": "Motion detected", "fr": "Mouvement détecté" },
+      "key": "rain_started",
+      "label": {
+        "en": "Rain started",
+        "fr": "Début de pluie",
+        "de": "Regen hat begonnen",
+        "es": "Empieza a llover"
+      },
       "description": {
-        "en": "A demo motion sensor saw a person or an animal move.",
-        "fr": "Un détecteur de démonstration a vu bouger une personne ou un animal."
+        "en": "A rain gauge measures rain again after at least an hour without any.",
+        "fr": "Un pluviomètre mesure à nouveau de la pluie après au moins une heure sans.",
+        "de": "Ein Regenmesser misst wieder Regen nach mindestens einer Stunde ohne.",
+        "es": "Un pluviómetro vuelve a medir lluvia tras al menos una hora sin ella."
       },
       "fields": [
         {
           "key": "device",
           "type": "select",
           "source": "devices",
-          "label": { "en": "Sensor", "fr": "Détecteur" }
-        },
-        {
-          "key": "target",
-          "type": "multi_select",
-          "label": { "en": "What moved", "fr": "Ce qui a bougé" },
-          "options": [
-            { "value": "person", "label": { "en": "Person", "fr": "Personne" } },
-            { "value": "animal", "label": { "en": "Animal", "fr": "Animal" } }
-          ]
+          "label": {
+            "en": "Station",
+            "fr": "Station",
+            "de": "Station",
+            "es": "Estación"
+          }
         }
       ],
       "variables": [
         {
-          "key": "target",
+          "key": "station",
           "type": "string",
-          "label": { "en": "What moved", "fr": "Ce qui a bougé" }
+          "label": {
+            "en": "Station name",
+            "fr": "Nom de la station",
+            "de": "Name der Station",
+            "es": "Nombre de la estación"
+          }
+        },
+        {
+          "key": "rain_last_hour",
+          "type": "number",
+          "label": {
+            "en": "Rain in the last hour (mm)",
+            "fr": "Pluie de la dernière heure (mm)",
+            "de": "Regen der letzten Stunde (mm)",
+            "es": "Lluvia de la última hora (mm)"
+          }
+        },
+        {
+          "key": "rain_today",
+          "type": "number",
+          "label": {
+            "en": "Rain today (mm)",
+            "fr": "Pluie du jour (mm)",
+            "de": "Regen heute (mm)",
+            "es": "Lluvia de hoy (mm)"
+          }
+        }
+      ]
+    },
+    {
+      "key": "rain_stopped",
+      "label": {
+        "en": "Rain stopped",
+        "fr": "Fin de pluie",
+        "de": "Regen hat aufgehört",
+        "es": "Deja de llover"
+      },
+      "description": {
+        "en": "A rain gauge measured no rain for an hour after a shower.",
+        "fr": "Un pluviomètre n'a mesuré aucune pluie pendant une heure après une averse.",
+        "de": "Ein Regenmesser hat nach einem Schauer eine Stunde lang keinen Regen gemessen.",
+        "es": "Un pluviómetro no ha medido lluvia durante una hora tras un chaparrón."
+      },
+      "fields": [
+        {
+          "key": "device",
+          "type": "select",
+          "source": "devices",
+          "label": {
+            "en": "Station",
+            "fr": "Station",
+            "de": "Station",
+            "es": "Estación"
+          }
+        }
+      ],
+      "variables": [
+        {
+          "key": "station",
+          "type": "string",
+          "label": {
+            "en": "Station name",
+            "fr": "Nom de la station",
+            "de": "Name der Station",
+            "es": "Nombre de la estación"
+          }
+        },
+        {
+          "key": "rain_today",
+          "type": "number",
+          "label": {
+            "en": "Rain today (mm)",
+            "fr": "Pluie du jour (mm)",
+            "de": "Regen heute (mm)",
+            "es": "Lluvia de hoy (mm)"
+          }
+        },
+        {
+          "key": "rain_24h",
+          "type": "number",
+          "label": {
+            "en": "Rain last 24 hours (mm)",
+            "fr": "Pluie des dernières 24 h (mm)",
+            "de": "Regen der letzten 24 Std. (mm)",
+            "es": "Lluvia de las últimas 24 h (mm)"
+          }
+        }
+      ]
+    },
+    {
+      "key": "frost_alert",
+      "label": {
+        "en": "Frost alert",
+        "fr": "Alerte gel",
+        "de": "Frostwarnung",
+        "es": "Alerta de helada"
+      },
+      "description": {
+        "en": "A station measures the frost threshold of the configuration or less (re-armed 1 °C above).",
+        "fr": "Une station mesure le seuil de gel de la configuration ou moins (réarmé 1 °C au-dessus).",
+        "de": "Eine Station misst die konfigurierte Frostschwelle oder weniger (1 °C darüber wieder scharf).",
+        "es": "Una estación mide el umbral de helada configurado o menos (se rearma 1 °C por encima)."
+      },
+      "fields": [
+        {
+          "key": "device",
+          "type": "select",
+          "source": "devices",
+          "label": {
+            "en": "Station",
+            "fr": "Station",
+            "de": "Station",
+            "es": "Estación"
+          }
+        }
+      ],
+      "variables": [
+        {
+          "key": "station",
+          "type": "string",
+          "label": {
+            "en": "Station name",
+            "fr": "Nom de la station",
+            "de": "Name der Station",
+            "es": "Nombre de la estación"
+          }
+        },
+        {
+          "key": "temperature",
+          "type": "number",
+          "label": {
+            "en": "Temperature (°C)",
+            "fr": "Température (°C)",
+            "de": "Temperatur (°C)",
+            "es": "Temperatura (°C)"
+          }
+        },
+        {
+          "key": "threshold",
+          "type": "number",
+          "label": {
+            "en": "Threshold (°C)",
+            "fr": "Seuil (°C)",
+            "de": "Schwelle (°C)",
+            "es": "Umbral (°C)"
+          }
+        }
+      ]
+    },
+    {
+      "key": "station_offline",
+      "label": {
+        "en": "Station offline",
+        "fr": "Station hors ligne",
+        "de": "Station offline",
+        "es": "Estación desconectada"
+      },
+      "description": {
+        "en": "A station has sent no measure for 2 hours (battery, radio link, theft...).",
+        "fr": "Une station n'a envoyé aucune mesure depuis 2 heures (pile, liaison radio, vol...).",
+        "de": "Eine Station hat seit 2 Stunden keine Messung gesendet (Batterie, Funk, Diebstahl...).",
+        "es": "Una estación no ha enviado ninguna medida desde hace 2 horas (pila, radio, robo...)."
+      },
+      "fields": [
+        {
+          "key": "device",
+          "type": "select",
+          "source": "devices",
+          "label": {
+            "en": "Station",
+            "fr": "Station",
+            "de": "Station",
+            "es": "Estación"
+          }
+        }
+      ],
+      "variables": [
+        {
+          "key": "station",
+          "type": "string",
+          "label": {
+            "en": "Station name",
+            "fr": "Nom de la station",
+            "de": "Name der Station",
+            "es": "Nombre de la estación"
+          }
+        },
+        {
+          "key": "last_measurement",
+          "type": "string",
+          "label": {
+            "en": "Last measure (ISO date)",
+            "fr": "Dernière mesure (date ISO)",
+            "de": "Letzte Messung (ISO-Datum)",
+            "es": "Última medida (fecha ISO)"
+          }
         }
       ]
     }
   ],
   "scene_actions": [
     {
-      "key": "identify_device",
-      "label": { "en": "Identify a device", "fr": "Identifier un appareil" },
-      "description": {
-        "en": "Make a device signal itself (the demo light blinks).",
-        "fr": "Fait se signaler un appareil (la lampe de démonstration clignote)."
+      "key": "refresh_station",
+      "label": {
+        "en": "Refresh a Sencrop station",
+        "fr": "Rafraîchir une station Sencrop",
+        "de": "Sencrop-Station aktualisieren",
+        "es": "Actualizar una estación Sencrop"
       },
-      "timeout_seconds": 15,
+      "description": {
+        "en": "Read the latest measures of a station now and pass them to the next actions.",
+        "fr": "Lit tout de suite les dernières mesures d’une station et les passe aux actions suivantes.",
+        "de": "Liest sofort die neuesten Messwerte einer Station und gibt sie an die nächsten Aktionen weiter.",
+        "es": "Lee ahora las últimas medidas de una estación y las pasa a las acciones siguientes."
+      },
+      "timeout_seconds": 60,
       "fields": [
         {
           "key": "device",
           "type": "select",
           "source": "devices",
-          "label": { "en": "Device", "fr": "Appareil" },
+          "label": {
+            "en": "Station",
+            "fr": "Station",
+            "de": "Station",
+            "es": "Estación"
+          },
           "required": true
         }
       ],
       "outputs": [
         {
-          "key": "signalled",
+          "key": "online",
           "type": "boolean",
-          "label": { "en": "Device signalled", "fr": "Appareil signalé" }
+          "label": {
+            "en": "Station online",
+            "fr": "Station en ligne",
+            "de": "Station online",
+            "es": "Estación en línea"
+          }
+        },
+        {
+          "key": "temperature",
+          "type": "number",
+          "label": {
+            "en": "Temperature (°C)",
+            "fr": "Température (°C)",
+            "de": "Temperatur (°C)",
+            "es": "Temperatura (°C)"
+          }
+        },
+        {
+          "key": "humidity",
+          "type": "number",
+          "label": {
+            "en": "Humidity (%)",
+            "fr": "Humidité (%)",
+            "de": "Luftfeuchtigkeit (%)",
+            "es": "Humedad (%)"
+          }
+        },
+        {
+          "key": "rain_today",
+          "type": "number",
+          "label": {
+            "en": "Rain today (mm)",
+            "fr": "Pluie du jour (mm)",
+            "de": "Regen heute (mm)",
+            "es": "Lluvia de hoy (mm)"
+          }
+        },
+        {
+          "key": "rain_24h",
+          "type": "number",
+          "label": {
+            "en": "Rain last 24 hours (mm)",
+            "fr": "Pluie des dernières 24 h (mm)",
+            "de": "Regen der letzten 24 Std. (mm)",
+            "es": "Lluvia de las últimas 24 h (mm)"
+          }
+        },
+        {
+          "key": "rain_7d",
+          "type": "number",
+          "label": {
+            "en": "Rain last 7 days (mm)",
+            "fr": "Pluie des 7 derniers jours (mm)",
+            "de": "Regen der letzten 7 Tage (mm)",
+            "es": "Lluvia de los últimos 7 días (mm)"
+          }
+        },
+        {
+          "key": "wind_speed",
+          "type": "number",
+          "label": {
+            "en": "Wind speed (km/h)",
+            "fr": "Vitesse du vent (km/h)",
+            "de": "Windgeschwindigkeit (km/h)",
+            "es": "Velocidad del viento (km/h)"
+          }
+        },
+        {
+          "key": "wind_gust",
+          "type": "number",
+          "label": {
+            "en": "Wind gust (km/h)",
+            "fr": "Rafale (km/h)",
+            "de": "Windböe (km/h)",
+            "es": "Ráfaga (km/h)"
+          }
+        },
+        {
+          "key": "last_measurement",
+          "type": "string",
+          "label": {
+            "en": "Last measure (ISO date)",
+            "fr": "Dernière mesure (date ISO)",
+            "de": "Letzte Messung (ISO-Datum)",
+            "es": "Última medida (fecha ISO)"
+          }
         }
       ]
     }
   ],
   "widgets": [
     {
-      "key": "demo_status",
-      "label": { "en": "Demo status", "fr": "État de la démo" },
-      "description": {
-        "en": "Live temperature and plug power, plug connection and observed location.",
-        "fr": "Température et puissance en direct, connexion de la prise, position observée."
+      "key": "station",
+      "label": {
+        "en": "Sencrop station",
+        "fr": "Station Sencrop",
+        "de": "Sencrop-Station",
+        "es": "Estación Sencrop"
       },
-      "icon": "activity",
-      "action_timeout_seconds": 15
+      "description": {
+        "en": "Live measures, 24-hour chart, state and radio link of a station, with a refresh button.",
+        "fr": "Mesures en direct, courbe 24 h, état et liaison radio d'une station, bouton de rafraîchissement.",
+        "de": "Live-Messwerte, 24-Stunden-Kurve, Zustand und Funkverbindung einer Station, mit Aktualisieren-Knopf.",
+        "es": "Medidas en directo, curva de 24 h, estado y enlace radio de una estación, con botón de actualizar."
+      },
+      "icon": "cloud-rain",
+      "settings": [
+        {
+          "key": "device",
+          "type": "select",
+          "source": "devices",
+          "label": {
+            "en": "Station",
+            "fr": "Station",
+            "de": "Station",
+            "es": "Estación"
+          },
+          "required": true
+        }
+      ],
+      "action_timeout_seconds": 60
     }
   ]
 }
