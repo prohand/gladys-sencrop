@@ -1,6 +1,6 @@
 {
   "name": "gladys-sencrop",
-  "version": "1.0.0",
+  "version": "1.1.0",
   "private": true,
   "description": "Sencrop agro-weather stations (Raincrop, Windcrop) in Gladys Assistant.",
   "type": "module",

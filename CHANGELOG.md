@@ -10,6 +10,8 @@ the notes of the version's GitHub Release.
 
 ## [Unreleased]
 
+## [1.1.0] - 2026-12-08
+
 ### Added
 
 - First version of the Sencrop integration, created from the Gladys JavaScript template.
@@ -28,4 +30,5 @@ the notes of the version's GitHub Release.
 
 - The demonstration devices, the Open-Meteo example and their manifest entries, tests and documentation.
 
-[Unreleased]: https://github.com/prohand/gladys-sencrop/commits/main
+[Unreleased]: https://github.com/prohand/gladys-sencrop/compare/v1.1.0...HEAD
+[1.1.0]: https://github.com/prohand/gladys-sencrop/releases/tag/v1.1.0
