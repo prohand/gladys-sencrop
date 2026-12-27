@@ -20,6 +20,7 @@ import {
   WIDGET_TEXT_VARIANTS,
 } from '@gladysassistant/integration-sdk';
 import { featuresOf, stationIds } from './devices/station.js';
+import { dateFormatter } from './dateFormatter.js';
 
 const logger = createLogger({ name: 'widgets' });
 
@@ -126,7 +127,7 @@ const TEXTS = {
 /** Date and time of a measure, in the viewer's language and the station's zone. */
 export function formatDate(date, language, timeZone) {
   try {
-    return new Intl.DateTimeFormat(language || 'en', {
+    return dateFormatter(language || 'en', {
       timeZone,
       dateStyle: 'short',
       timeStyle: 'short',

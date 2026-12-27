@@ -5,6 +5,8 @@
 // values out, so every rule is tested on its own.
 // -----------------------------------------------------------------------------
 
+import { dateFormatter } from './dateFormatter.js';
+
 // A station that has not reported for 2 hours is considered offline: its
 // measures are no longer published (a Raincrop reports every 15 minutes, a
 // Windcrop every 10).
@@ -32,7 +34,7 @@ export function dewPoint(temperature, humidity) {
 /** Calendar date (`YYYY-MM-DD`) of an instant in a time zone. */
 export function localDate(date, timeZone) {
   // en-CA formats dates as YYYY-MM-DD.
-  return new Intl.DateTimeFormat('en-CA', {
+  return dateFormatter('en-CA', {
     timeZone,
     year: 'numeric',
     month: '2-digit',
